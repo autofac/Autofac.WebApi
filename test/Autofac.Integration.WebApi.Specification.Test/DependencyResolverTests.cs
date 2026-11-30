@@ -6,6 +6,30 @@ namespace Autofac.Integration.WebApi.Specification.Test;
 public class DependencyResolverTests
 {
     [Fact]
+    public void BeginScopeReturnsNewScopeOnEachCall()
+    {
+        var builder = new ContainerBuilder();
+        builder.Register(c => new object());
+        var container = builder.Build();
+        using var resolver = new AutofacWebApiDependencyResolver(container);
+
+        Assert.NotSame(resolver.BeginScope(), resolver.BeginScope());
+    }
+
+    [Fact]
+    public void BeginScopeUsesConfigurationActionIfAny()
+    {
+        var builder = new ContainerBuilder();
+        builder.Register(c => new object());
+        var container = builder.Build();
+        using var resolver = new AutofacWebApiDependencyResolver(container, containerBuilder => containerBuilder.Register(c => new object()));
+        var services = resolver.GetServices(typeof(object));
+        var servicesInScope = resolver.BeginScope().GetServices(typeof(object));
+
+        Assert.NotEqual(services.Count(), servicesInScope.Count());
+    }
+
+    [Fact]
     public void GetServiceReturnsNullForUnregisteredService()
     {
         var container = new ContainerBuilder().Build();
@@ -65,29 +89,5 @@ public class DependencyResolverTests
         var services = resolver.GetServices(typeof(object));
 
         Assert.Equal(2, services.Count());
-    }
-
-    [Fact]
-    public void BeginScopeReturnsNewScopeOnEachCall()
-    {
-        var builder = new ContainerBuilder();
-        builder.Register(c => new object());
-        var container = builder.Build();
-        using var resolver = new AutofacWebApiDependencyResolver(container);
-
-        Assert.NotSame(resolver.BeginScope(), resolver.BeginScope());
-    }
-
-    [Fact]
-    public void BeginScopeUsesConfigurationActionIfAny()
-    {
-        var builder = new ContainerBuilder();
-        builder.Register(c => new object());
-        var container = builder.Build();
-        using var resolver = new AutofacWebApiDependencyResolver(container, containerBuilder => containerBuilder.Register(c => new object()));
-        var services = resolver.GetServices(typeof(object));
-        var servicesInScope = resolver.BeginScope().GetServices(typeof(object));
-
-        Assert.NotEqual(services.Count(), servicesInScope.Count());
     }
 }

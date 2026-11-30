@@ -24,6 +24,71 @@ public class ControllerConfigurationTests
     }
 
     [Fact]
+    public void ExistingFormattersCanBeCleared()
+    {
+        var builder = new ContainerBuilder();
+        var formatter1 = Substitute.For<MediaTypeFormatter>();
+        var formatter2 = Substitute.For<MediaTypeFormatter>();
+        builder.RegisterInstance(formatter1).InstancePerApiControllerType(typeof(TestController), true);
+        builder.RegisterInstance(formatter2).InstancePerApiControllerType(typeof(TestController), true);
+        var container = builder.Build();
+        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
+        var settings = new HttpControllerSettings(configuration);
+        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
+        var attribute = new AutofacControllerConfigurationAttribute();
+
+        attribute.Initialize(settings, descriptor);
+
+        Assert.Equal(2, settings.Formatters.Count);
+        Assert.Contains(formatter1, settings.Formatters);
+        Assert.Contains(formatter2, settings.Formatters);
+    }
+
+    [Fact]
+    public void ExistingListServicesCanBeCleared()
+    {
+        var builder = new ContainerBuilder();
+        var provider1 = Substitute.For<ModelBinderProvider>();
+        var provider2 = Substitute.For<ModelBinderProvider>();
+        builder.RegisterInstance(provider1).InstancePerApiControllerType(typeof(TestController), true);
+        builder.RegisterInstance(provider2).InstancePerApiControllerType(typeof(TestController), true);
+        var container = builder.Build();
+        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
+        var settings = new HttpControllerSettings(configuration);
+        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
+        var attribute = new AutofacControllerConfigurationAttribute();
+
+        attribute.Initialize(settings, descriptor);
+
+        var services = settings.Services.GetServices(typeof(ModelBinderProvider)).ToArray();
+
+        Assert.Equal(2, services.Length);
+        Assert.Contains(provider1, services);
+        Assert.Contains(provider2, services);
+    }
+
+    [Fact]
+    public void FormattersCanBeResolvedPerControllerType()
+    {
+        var builder = new ContainerBuilder();
+        var formatter1 = Substitute.For<MediaTypeFormatter>();
+        var formatter2 = Substitute.For<MediaTypeFormatter>();
+        builder.RegisterInstance(formatter1).InstancePerApiControllerType(typeof(TestController));
+        builder.RegisterInstance(formatter2).InstancePerApiControllerType(typeof(TestController));
+        var container = builder.Build();
+        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
+        var settings = new HttpControllerSettings(configuration);
+        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
+        var attribute = new AutofacControllerConfigurationAttribute();
+
+        attribute.Initialize(settings, descriptor);
+
+        Assert.Equal(6, settings.Formatters.Count);
+        Assert.Contains(formatter1, settings.Formatters);
+        Assert.Contains(formatter2, settings.Formatters);
+    }
+
+    [Fact]
     public void HandlesMissingHttpConfiguration()
     {
         var attribute = new AutofacControllerConfigurationAttribute();
@@ -78,38 +143,6 @@ public class ControllerConfigurationTests
     }
 
     [Fact]
-    public void UsesDefaultServiceWhenNoKeyedServiceRegistered()
-    {
-        var builder = new ContainerBuilder();
-        var container = builder.Build();
-        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
-        var settings = new HttpControllerSettings(configuration);
-        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
-        var attribute = new AutofacControllerConfigurationAttribute();
-
-        attribute.Initialize(settings, descriptor);
-
-        Assert.IsType<ApiControllerActionSelector>(settings.Services.GetActionSelector());
-    }
-
-    [Fact]
-    public void UsesRootServiceWhenNoKeyedServiceRegistered()
-    {
-        var builder = new ContainerBuilder();
-        var service = Substitute.For<IHttpActionSelector>();
-        builder.RegisterInstance(service);
-        var container = builder.Build();
-        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
-        var settings = new HttpControllerSettings(configuration);
-        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
-        var attribute = new AutofacControllerConfigurationAttribute();
-
-        attribute.Initialize(settings, descriptor);
-
-        Assert.Equal(service, settings.Services.GetActionSelector());
-    }
-
-    [Fact]
     public void RegistrationForBaseControllerAppliesForDerived()
     {
         var builder = new ContainerBuilder();
@@ -127,71 +160,6 @@ public class ControllerConfigurationTests
         attribute.Initialize(settings, descriptor);
 
         Assert.Same(service, settings.Services.GetActionSelector());
-    }
-
-    [Fact]
-    public void FormattersCanBeResolvedPerControllerType()
-    {
-        var builder = new ContainerBuilder();
-        var formatter1 = Substitute.For<MediaTypeFormatter>();
-        var formatter2 = Substitute.For<MediaTypeFormatter>();
-        builder.RegisterInstance(formatter1).InstancePerApiControllerType(typeof(TestController));
-        builder.RegisterInstance(formatter2).InstancePerApiControllerType(typeof(TestController));
-        var container = builder.Build();
-        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
-        var settings = new HttpControllerSettings(configuration);
-        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
-        var attribute = new AutofacControllerConfigurationAttribute();
-
-        attribute.Initialize(settings, descriptor);
-
-        Assert.Equal(6, settings.Formatters.Count);
-        Assert.Contains(formatter1, settings.Formatters);
-        Assert.Contains(formatter2, settings.Formatters);
-    }
-
-    [Fact]
-    public void ExistingFormattersCanBeCleared()
-    {
-        var builder = new ContainerBuilder();
-        var formatter1 = Substitute.For<MediaTypeFormatter>();
-        var formatter2 = Substitute.For<MediaTypeFormatter>();
-        builder.RegisterInstance(formatter1).InstancePerApiControllerType(typeof(TestController), true);
-        builder.RegisterInstance(formatter2).InstancePerApiControllerType(typeof(TestController), true);
-        var container = builder.Build();
-        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
-        var settings = new HttpControllerSettings(configuration);
-        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
-        var attribute = new AutofacControllerConfigurationAttribute();
-
-        attribute.Initialize(settings, descriptor);
-
-        Assert.Equal(2, settings.Formatters.Count);
-        Assert.Contains(formatter1, settings.Formatters);
-        Assert.Contains(formatter2, settings.Formatters);
-    }
-
-    [Fact]
-    public void ExistingListServicesCanBeCleared()
-    {
-        var builder = new ContainerBuilder();
-        var provider1 = Substitute.For<ModelBinderProvider>();
-        var provider2 = Substitute.For<ModelBinderProvider>();
-        builder.RegisterInstance(provider1).InstancePerApiControllerType(typeof(TestController), true);
-        builder.RegisterInstance(provider2).InstancePerApiControllerType(typeof(TestController), true);
-        var container = builder.Build();
-        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
-        var settings = new HttpControllerSettings(configuration);
-        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
-        var attribute = new AutofacControllerConfigurationAttribute();
-
-        attribute.Initialize(settings, descriptor);
-
-        var services = settings.Services.GetServices(typeof(ModelBinderProvider)).ToArray();
-
-        Assert.Equal(2, services.Length);
-        Assert.Contains(provider1, services);
-        Assert.Contains(provider2, services);
     }
 
     [Fact]
@@ -231,15 +199,15 @@ public class ControllerConfigurationTests
     }
 
     [Fact]
-    public void SupportsModelMetadataProvider()
-    {
-        AssertControllerServiceReplaced(services => services.GetHttpControllerActivator());
-    }
-
-    [Fact]
     public void SupportsModelBinderProviders()
     {
         AssertControllerServicesReplaced(services => services.GetModelBinderProviders());
+    }
+
+    [Fact]
+    public void SupportsModelMetadataProvider()
+    {
+        AssertControllerServiceReplaced(services => services.GetHttpControllerActivator());
     }
 
     [Fact]
@@ -252,6 +220,38 @@ public class ControllerConfigurationTests
     public void SupportsValueProviderFactories()
     {
         AssertControllerServicesReplaced(services => services.GetValueProviderFactories());
+    }
+
+    [Fact]
+    public void UsesDefaultServiceWhenNoKeyedServiceRegistered()
+    {
+        var builder = new ContainerBuilder();
+        var container = builder.Build();
+        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
+        var settings = new HttpControllerSettings(configuration);
+        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
+        var attribute = new AutofacControllerConfigurationAttribute();
+
+        attribute.Initialize(settings, descriptor);
+
+        Assert.IsType<ApiControllerActionSelector>(settings.Services.GetActionSelector());
+    }
+
+    [Fact]
+    public void UsesRootServiceWhenNoKeyedServiceRegistered()
+    {
+        var builder = new ContainerBuilder();
+        var service = Substitute.For<IHttpActionSelector>();
+        builder.RegisterInstance(service);
+        var container = builder.Build();
+        using var configuration = new HttpConfiguration { DependencyResolver = new AutofacWebApiDependencyResolver(container) };
+        var settings = new HttpControllerSettings(configuration);
+        var descriptor = new HttpControllerDescriptor(configuration, "TestController", typeof(TestController));
+        var attribute = new AutofacControllerConfigurationAttribute();
+
+        attribute.Initialize(settings, descriptor);
+
+        Assert.Equal(service, settings.Services.GetActionSelector());
     }
 
     private static void AssertControllerServiceReplaced<TLimit>(Func<ServicesContainer, TLimit> serviceLocator)

@@ -11,65 +11,6 @@ namespace Autofac.Integration.WebApi.Specification.Test;
 public class WebApiRegistrationTests
 {
     [Fact]
-    public void RegisterApiControllersRegistersTypesWithControllerSuffix()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.True(container.IsRegistered<TestController>());
-    }
-
-    [Fact]
-    public void RegisterApiControllersIgnoresTypesWithoutControllerSuffixByDefault()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.False(container.IsRegistered<IsAControllerNot>());
-    }
-
-    [Fact]
-    public void RegisterApiControllersAllowsCustomSuffixToSpecified()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers("WithSuffix", Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.True(container.IsRegistered<TestControllerWithSuffix>());
-    }
-
-    [Fact]
-    public void RegisterApiControllersFindsTypesImplementingInterfaceOnly()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.True(container.IsRegistered<InterfaceController>());
-    }
-
-    [Fact]
-    public void RegisterWebApiModelBinderProviderRegistersSingleInstanceProvider()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterWebApiModelBinderProvider();
-        using var config = new HttpConfiguration();
-        builder.RegisterInstance(config);
-        var container = builder.Build();
-
-        var resolvedProvider1 = container.Resolve<ModelBinderProvider>();
-        var resolvedProvider2 = container.Resolve<ModelBinderProvider>();
-
-        Assert.Same(resolvedProvider2, resolvedProvider1);
-    }
-
-    [Fact]
     public void AsModelBinderForTypesRegistersInstanceModelBinder()
     {
         var builder = new ContainerBuilder();
@@ -98,6 +39,22 @@ public class WebApiRegistrationTests
     }
 
     [Fact]
+    public void AutofacActionFilterIsAdapted()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterInstance(new TestCombinationFilter())
+            .AsWebApiActionFilterFor<TestController>();
+
+        using var configuration = new HttpConfiguration();
+
+        builder.RegisterWebApiFilterProvider(configuration);
+
+        var container = builder.Build();
+
+        Assert.NotNull(container.Resolve<IAutofacContinuationActionFilter>());
+    }
+
+    [Fact]
     public void CanRegisterMultipleFilterTypesAgainstSingleService()
     {
         var builder = new ContainerBuilder();
@@ -118,18 +75,61 @@ public class WebApiRegistrationTests
     }
 
     [Fact]
-    public void AutofacActionFilterIsAdapted()
+    public void RegisterApiControllersAllowsCustomSuffixToSpecified()
     {
         var builder = new ContainerBuilder();
-        builder.RegisterInstance(new TestCombinationFilter())
-            .AsWebApiActionFilterFor<TestController>();
 
-        using var configuration = new HttpConfiguration();
-
-        builder.RegisterWebApiFilterProvider(configuration);
+        builder.RegisterApiControllers("WithSuffix", Assembly.GetExecutingAssembly());
 
         var container = builder.Build();
+        Assert.True(container.IsRegistered<TestControllerWithSuffix>());
+    }
 
-        Assert.NotNull(container.Resolve<IAutofacContinuationActionFilter>());
+    [Fact]
+    public void RegisterApiControllersFindsTypesImplementingInterfaceOnly()
+    {
+        var builder = new ContainerBuilder();
+
+        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
+
+        var container = builder.Build();
+        Assert.True(container.IsRegistered<InterfaceController>());
+    }
+
+    [Fact]
+    public void RegisterApiControllersIgnoresTypesWithoutControllerSuffixByDefault()
+    {
+        var builder = new ContainerBuilder();
+
+        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
+
+        var container = builder.Build();
+        Assert.False(container.IsRegistered<IsAControllerNot>());
+    }
+
+    [Fact]
+    public void RegisterApiControllersRegistersTypesWithControllerSuffix()
+    {
+        var builder = new ContainerBuilder();
+
+        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
+
+        var container = builder.Build();
+        Assert.True(container.IsRegistered<TestController>());
+    }
+
+    [Fact]
+    public void RegisterWebApiModelBinderProviderRegistersSingleInstanceProvider()
+    {
+        var builder = new ContainerBuilder();
+        builder.RegisterWebApiModelBinderProvider();
+        using var config = new HttpConfiguration();
+        builder.RegisterInstance(config);
+        var container = builder.Build();
+
+        var resolvedProvider1 = container.Resolve<ModelBinderProvider>();
+        var resolvedProvider2 = container.Resolve<ModelBinderProvider>();
+
+        Assert.Same(resolvedProvider2, resolvedProvider1);
     }
 }

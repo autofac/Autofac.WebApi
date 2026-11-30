@@ -8,6 +8,12 @@ namespace Autofac.Integration.WebApi.Test;
 public class HttpRequestMessageProviderTests
 {
     [Fact]
+    public void Current_MessageNotSet()
+    {
+        Assert.Null(HttpRequestMessageProvider.Current);
+    }
+
+    [Fact]
     public void Current_MessageSet()
     {
         // Arrange
@@ -19,11 +25,5 @@ public class HttpRequestMessageProviderTests
 
         // Assert
         Assert.Same(httpRequestMessage, result);
-    }
-
-    [Fact]
-    public void Current_MessageNotSet()
-    {
-        Assert.Null(HttpRequestMessageProvider.Current);
     }
 }

@@ -10,13 +10,15 @@ namespace Autofac.Integration.WebApi.Test;
 public class HttpConfigurationExtensionsTests
 {
     [Fact]
-    public void RegisterHttpRequestMessage_NewConfiguration()
+    public void RegisterHttpRequestMessage_BuiltContainer()
     {
         using var config = new HttpConfiguration();
+        var builder = new ContainerBuilder();
 
-        config.RegisterHttpRequestMessage(new ContainerBuilder());
+        config.RegisterHttpRequestMessage(builder);
 
-        Assert.Single(config.MessageHandlers.OfType<CurrentRequestHandler>());
+        var container = builder.Build();
+        Assert.True(container.IsRegistered<HttpRequestMessage>());
     }
 
     [Fact]
@@ -29,18 +31,6 @@ public class HttpConfigurationExtensionsTests
         config.RegisterHttpRequestMessage(builder);
 
         Assert.Single(config.MessageHandlers.OfType<CurrentRequestHandler>());
-    }
-
-    [Fact]
-    public void RegisterHttpRequestMessage_BuiltContainer()
-    {
-        using var config = new HttpConfiguration();
-        var builder = new ContainerBuilder();
-
-        config.RegisterHttpRequestMessage(builder);
-
-        var container = builder.Build();
-        Assert.True(container.IsRegistered<HttpRequestMessage>());
     }
 
     [Fact]
@@ -68,5 +58,15 @@ public class HttpConfigurationExtensionsTests
         }
 
         await result.Content.ReadAsStringAsync();
+    }
+
+    [Fact]
+    public void RegisterHttpRequestMessage_NewConfiguration()
+    {
+        using var config = new HttpConfiguration();
+
+        config.RegisterHttpRequestMessage(new ContainerBuilder());
+
+        Assert.Single(config.MessageHandlers.OfType<CurrentRequestHandler>());
     }
 }

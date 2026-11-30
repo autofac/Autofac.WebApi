@@ -32,20 +32,6 @@ public class DependencyScopeTests
     }
 
     [Fact]
-    public void GetServicesReturnsRegisteredServices()
-    {
-        var builder = new ContainerBuilder();
-        builder.Register(c => new object()).InstancePerRequest();
-        builder.Register(c => new object()).InstancePerRequest();
-        var lifetimeScope = builder.Build().BeginLifetimeScope(MatchingScopeLifetimeTags.RequestLifetimeScopeTag);
-        using var resolver = new AutofacWebApiDependencyScope(lifetimeScope);
-
-        var services = resolver.GetServices(typeof(object));
-
-        Assert.Equal(2, services.Count());
-    }
-
-    [Fact]
     public void GetServicesReturnsEmptyEnumerableForUnregisteredService()
     {
         var lifetimeScope = new ContainerBuilder().Build().BeginLifetimeScope(MatchingScopeLifetimeTags.RequestLifetimeScopeTag);
@@ -67,5 +53,19 @@ public class DependencyScopeTests
         var services = dependencyScope.GetServices(typeof(object));
 
         Assert.Single(services);
+    }
+
+    [Fact]
+    public void GetServicesReturnsRegisteredServices()
+    {
+        var builder = new ContainerBuilder();
+        builder.Register(c => new object()).InstancePerRequest();
+        builder.Register(c => new object()).InstancePerRequest();
+        var lifetimeScope = builder.Build().BeginLifetimeScope(MatchingScopeLifetimeTags.RequestLifetimeScopeTag);
+        using var resolver = new AutofacWebApiDependencyScope(lifetimeScope);
+
+        var services = resolver.GetServices(typeof(object));
+
+        Assert.Equal(2, services.Count());
     }
 }

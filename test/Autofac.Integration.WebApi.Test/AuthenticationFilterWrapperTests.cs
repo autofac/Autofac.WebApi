@@ -15,10 +15,38 @@ namespace Autofac.Integration.WebApi.Test;
 public class AuthenticationFilterWrapperTests
 {
     [Fact]
-    public void Ctor_NullFilterMetadata()
+    public async Task AuthenticateAsync_FilterInRequestScope()
     {
-        var exception = Assert.Throws<ArgumentNullException>(() => new AuthenticationFilterWrapper(null));
-        Assert.Equal("filterMetadata", exception.ParamName);
+        var builder = new ContainerBuilder();
+        builder.Register<ILogger>(c => new Logger()).InstancePerDependency();
+        var activationCount = 0;
+        builder.Register<IAutofacAuthenticationFilter>(c => new TestAuthenticationFilter(c.Resolve<ILogger>()))
+            .AsWebApiAuthenticationFilterFor<TestController>(c => c.Get())
+            .InstancePerRequest()
+            .OnActivated(e => activationCount++)
+            .GetMetadata(out var filterMetadata);
+        var container = builder.Build();
+
+        var resolver = new AutofacWebApiDependencyResolver(container);
+        var configuration = new HttpConfiguration { DependencyResolver = resolver };
+        var requestMessage = new HttpRequestMessage();
+        requestMessage.Properties.Add(HttpPropertyKeys.HttpConfigurationKey, configuration);
+        var controllerContext = new HttpControllerContext { Request = requestMessage };
+        var controllerDescriptor = new HttpControllerDescriptor { ControllerType = typeof(TestController) };
+        var methodInfo = typeof(TestController).GetMethod("Get");
+        var actionDescriptor = new ReflectedHttpActionDescriptor(controllerDescriptor, methodInfo);
+        var actionContext = new HttpActionContext(controllerContext, actionDescriptor);
+        var context = new HttpAuthenticationContext(actionContext, Thread.CurrentPrincipal);
+
+        var challengeContext = new HttpAuthenticationChallengeContext(actionContext, new StatusCodeResult(HttpStatusCode.Forbidden, requestMessage));
+
+        var wrapper = new AuthenticationFilterWrapper(filterMetadata.ToSingleFilterHashSet());
+
+        await wrapper.AuthenticateAsync(context, CancellationToken.None);
+
+        await wrapper.ChallengeAsync(challengeContext, CancellationToken.None);
+
+        Assert.Equal(1, activationCount);
     }
 
     [Fact]
@@ -57,37 +85,9 @@ public class AuthenticationFilterWrapperTests
     }
 
     [Fact]
-    public async Task AuthenticateAsync_FilterInRequestScope()
+    public void Ctor_NullFilterMetadata()
     {
-        var builder = new ContainerBuilder();
-        builder.Register<ILogger>(c => new Logger()).InstancePerDependency();
-        var activationCount = 0;
-        builder.Register<IAutofacAuthenticationFilter>(c => new TestAuthenticationFilter(c.Resolve<ILogger>()))
-            .AsWebApiAuthenticationFilterFor<TestController>(c => c.Get())
-            .InstancePerRequest()
-            .OnActivated(e => activationCount++)
-            .GetMetadata(out var filterMetadata);
-        var container = builder.Build();
-
-        var resolver = new AutofacWebApiDependencyResolver(container);
-        var configuration = new HttpConfiguration { DependencyResolver = resolver };
-        var requestMessage = new HttpRequestMessage();
-        requestMessage.Properties.Add(HttpPropertyKeys.HttpConfigurationKey, configuration);
-        var controllerContext = new HttpControllerContext { Request = requestMessage };
-        var controllerDescriptor = new HttpControllerDescriptor { ControllerType = typeof(TestController) };
-        var methodInfo = typeof(TestController).GetMethod("Get");
-        var actionDescriptor = new ReflectedHttpActionDescriptor(controllerDescriptor, methodInfo);
-        var actionContext = new HttpActionContext(controllerContext, actionDescriptor);
-        var context = new HttpAuthenticationContext(actionContext, Thread.CurrentPrincipal);
-
-        var challengeContext = new HttpAuthenticationChallengeContext(actionContext, new StatusCodeResult(HttpStatusCode.Forbidden, requestMessage));
-
-        var wrapper = new AuthenticationFilterWrapper(filterMetadata.ToSingleFilterHashSet());
-
-        await wrapper.AuthenticateAsync(context, CancellationToken.None);
-
-        await wrapper.ChallengeAsync(challengeContext, CancellationToken.None);
-
-        Assert.Equal(1, activationCount);
+        var exception = Assert.Throws<ArgumentNullException>(() => new AuthenticationFilterWrapper(null));
+        Assert.Equal("filterMetadata", exception.ParamName);
     }
 }

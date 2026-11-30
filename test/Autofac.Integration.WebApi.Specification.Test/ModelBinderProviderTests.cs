@@ -10,12 +10,14 @@ namespace Autofac.Integration.WebApi.Specification.Test;
 public class ModelBinderProviderTests
 {
     [Fact]
-    public void ProviderIsRegisteredAsSingleInstance()
+    public void ModelBinderHasDependenciesInjected()
     {
         var container = BuildContainer();
-        var provider1 = container.Resolve<ModelBinderProvider>();
-        var provider2 = container.Resolve<ModelBinderProvider>();
-        Assert.Same(provider2, provider1);
+        var modelBinder = container.Resolve<IEnumerable<IModelBinder>>()
+            .OfType<TestModelBinder>()
+            .FirstOrDefault();
+        Assert.NotNull(modelBinder);
+        Assert.NotNull(modelBinder.Dependency);
     }
 
     [Fact]
@@ -27,14 +29,12 @@ public class ModelBinderProviderTests
     }
 
     [Fact]
-    public void ModelBinderHasDependenciesInjected()
+    public void ProviderIsRegisteredAsSingleInstance()
     {
         var container = BuildContainer();
-        var modelBinder = container.Resolve<IEnumerable<IModelBinder>>()
-            .OfType<TestModelBinder>()
-            .FirstOrDefault();
-        Assert.NotNull(modelBinder);
-        Assert.NotNull(modelBinder.Dependency);
+        var provider1 = container.Resolve<ModelBinderProvider>();
+        var provider2 = container.Resolve<ModelBinderProvider>();
+        Assert.Same(provider2, provider1);
     }
 
     [Fact]

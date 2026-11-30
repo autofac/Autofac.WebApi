@@ -11,30 +11,6 @@ namespace Autofac.Integration.WebApi.Test;
 public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
 {
     [Fact]
-    public void GetFilters_ControllerScopedFilter()
-    {
-        AssertSingleFilter<TestController>(
-            GetFirstRegistration(),
-            ConfigureFirstControllerRegistration());
-    }
-
-    [Fact]
-    public void GetFilters_ControllerScopedFilterOnImmediateBaseController()
-    {
-        AssertSingleFilter<TestControllerA>(
-            GetFirstRegistration(),
-            ConfigureFirstControllerRegistration());
-    }
-
-    [Fact]
-    public void GetFilters_ControllerScopedFilterOnMostBaseController()
-    {
-        AssertSingleFilter<TestControllerB>(
-            GetFirstRegistration(),
-            ConfigureFirstActionRegistration());
-    }
-
-    [Fact]
     public void GetFilters_ActionScopedFilter()
     {
         AssertSingleFilter<TestController>(
@@ -59,33 +35,6 @@ public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
     }
 
     [Fact]
-    public void GetFilters_MultipleControllerScopedFilters()
-    {
-        AssertMultipleFilters(
-            GetFirstRegistration(),
-            GetSecondRegistration(),
-            ConfigureFirstControllerRegistration(),
-            ConfigureSecondControllerRegistration());
-    }
-
-    [Fact]
-    public void GetFilters_MultipleActionScopedFilters()
-    {
-        AssertMultipleFilters(
-            GetFirstRegistration(),
-            GetSecondRegistration(),
-            ConfigureFirstActionRegistration(),
-            ConfigureSecondActionRegistration());
-    }
-
-    [Fact]
-    public void GetFilters_ControllerScopedOverrideFilter()
-    {
-        AssertOverrideFilter<TestController>(
-            ConfigureControllerFilterOverride());
-    }
-
-    [Fact]
     public void GetFilters_ActionScopedOverrideFilter()
     {
         AssertOverrideFilter<TestController>(
@@ -107,6 +56,61 @@ public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
     }
 
     [Fact]
+    public void GetFilters_AllControllersRegistration()
+    {
+        AssertMultiControllerRegistration<TestControllerA, TestControllerB>(
+            GetFirstRegistration(),
+            ConfigureFirstAllControllersRegistration());
+    }
+
+    [Fact]
+    public void GetFilters_AsyncActionRegistration()
+    {
+        AssertSingleFilterOnAsyncGet<TestController>(
+            GetFirstRegistration(),
+            ConfigureAsyncActionRegistration());
+    }
+
+    [Fact]
+    public void GetFilters_ChainedControllersRegistration()
+    {
+        AssertMultiControllerRegistration<TestControllerA, TestControllerB>(
+            GetFirstRegistration(),
+            ConfigureFirstChainedControllersRegistration());
+    }
+
+    [Fact]
+    public void GetFilters_ControllerScopedFilter()
+    {
+        AssertSingleFilter<TestController>(
+            GetFirstRegistration(),
+            ConfigureFirstControllerRegistration());
+    }
+
+    [Fact]
+    public void GetFilters_ControllerScopedFilterOnImmediateBaseController()
+    {
+        AssertSingleFilter<TestControllerA>(
+            GetFirstRegistration(),
+            ConfigureFirstControllerRegistration());
+    }
+
+    [Fact]
+    public void GetFilters_ControllerScopedFilterOnMostBaseController()
+    {
+        AssertSingleFilter<TestControllerB>(
+            GetFirstRegistration(),
+            ConfigureFirstActionRegistration());
+    }
+
+    [Fact]
+    public void GetFilters_ControllerScopedOverrideFilter()
+    {
+        AssertOverrideFilter<TestController>(
+            ConfigureControllerFilterOverride());
+    }
+
+    [Fact]
     public void GetFilters_ControllerScopedOverrideFilterOnImmediateBaseController()
     {
         AssertOverrideFilter<TestControllerA>(
@@ -121,27 +125,13 @@ public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
     }
 
     [Fact]
-    public void GetFilters_RegisteredOverrideForAction()
+    public void GetFilters_MultipleActionScopedFilters()
     {
-        AssertOverrideFilter<TestController>(
+        AssertMultipleFilters(
             GetFirstRegistration(),
-            ConfigureActionOverrideRegistration());
-    }
-
-    [Fact]
-    public void GetFilters_RegisteredOverrideForController()
-    {
-        AssertOverrideFilter<TestController>(
-            GetFirstRegistration(),
-            ConfigureControllerOverrideRegistration());
-    }
-
-    [Fact]
-    public void GetFilters_AllControllersRegistration()
-    {
-        AssertMultiControllerRegistration<TestControllerA, TestControllerB>(
-            GetFirstRegistration(),
-            ConfigureFirstAllControllersRegistration());
+            GetSecondRegistration(),
+            ConfigureFirstActionRegistration(),
+            ConfigureSecondActionRegistration());
     }
 
     [Fact]
@@ -155,14 +145,6 @@ public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
     }
 
     [Fact]
-    public void GetFilters_ChainedControllersRegistration()
-    {
-        AssertMultiControllerRegistration<TestControllerA, TestControllerB>(
-            GetFirstRegistration(),
-            ConfigureFirstChainedControllersRegistration());
-    }
-
-    [Fact]
     public void GetFilters_MultipleChainedControllersRegistrations()
     {
         AssertMultiControllerRegistration<TestControllerA, TestControllerB>(
@@ -173,11 +155,13 @@ public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
     }
 
     [Fact]
-    public void GetFilters_PredicateRegistration()
+    public void GetFilters_MultipleControllerScopedFilters()
     {
-        AssertSingleFilter<TestControllerA>(
+        AssertMultipleFilters(
             GetFirstRegistration(),
-            ConfigureFirstPredicateRegistration((scope, descriptor) => descriptor.ControllerDescriptor.ControllerType == typeof(TestControllerA)));
+            GetSecondRegistration(),
+            ConfigureFirstControllerRegistration(),
+            ConfigureSecondControllerRegistration());
     }
 
     [Fact]
@@ -199,6 +183,14 @@ public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
     }
 
     [Fact]
+    public void GetFilters_PredicateRegistration()
+    {
+        AssertSingleFilter<TestControllerA>(
+            GetFirstRegistration(),
+            ConfigureFirstPredicateRegistration((scope, descriptor) => descriptor.ControllerDescriptor.ControllerType == typeof(TestControllerA)));
+    }
+
+    [Fact]
     public void GetFilters_PredicateUsingLifetimeScope()
     {
         AssertNoFilter<TestControllerB>(
@@ -212,11 +204,19 @@ public abstract class AutofacFilterBaseTests<TFilter1, TFilter2, TFilterType>
     }
 
     [Fact]
-    public void GetFilters_AsyncActionRegistration()
+    public void GetFilters_RegisteredOverrideForAction()
     {
-        AssertSingleFilterOnAsyncGet<TestController>(
+        AssertOverrideFilter<TestController>(
             GetFirstRegistration(),
-            ConfigureAsyncActionRegistration());
+            ConfigureActionOverrideRegistration());
+    }
+
+    [Fact]
+    public void GetFilters_RegisteredOverrideForController()
+    {
+        AssertOverrideFilter<TestController>(
+            GetFirstRegistration(),
+            ConfigureControllerOverrideRegistration());
     }
 
     protected abstract Func<IComponentContext, TFilter1> GetFirstRegistration();
