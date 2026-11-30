@@ -3,7 +3,7 @@
 
 using System.Web.Http;
 
-namespace Autofac.Integration.WebApi.Test.TestTypes;
+namespace Autofac.Integration.WebApi.Specification.Test.TestTypes;
 
 public class TestControllerWithSuffix : ApiController
 {

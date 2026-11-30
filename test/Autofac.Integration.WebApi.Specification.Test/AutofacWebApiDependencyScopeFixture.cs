@@ -3,7 +3,7 @@
 
 using Autofac.Core.Lifetime;
 
-namespace Autofac.Integration.WebApi.Test;
+namespace Autofac.Integration.WebApi.Specification.Test;
 
 public class AutofacWebApiDependencyScopeFixture
 {

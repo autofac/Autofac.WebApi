@@ -4,9 +4,9 @@
 using System.Reflection;
 using System.Web.Http;
 using System.Web.Http.ModelBinding;
-using Autofac.Integration.WebApi.Test.TestTypes;
+using Autofac.Integration.WebApi.Specification.Test.TestTypes;
 
-namespace Autofac.Integration.WebApi.Test;
+namespace Autofac.Integration.WebApi.Specification.Test;
 
 public class WebApiRegistrationTests
 {

@@ -4,7 +4,7 @@
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
 
-namespace Autofac.Integration.WebApi.Test.TestTypes;
+namespace Autofac.Integration.WebApi.Specification.Test.TestTypes;
 
 public class TestCombinationFilter : IAutofacActionFilter, IAutofacAuthenticationFilter, IAutofacAuthorizationFilter, IAutofacExceptionFilter
 {

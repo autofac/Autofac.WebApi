@@ -4,7 +4,7 @@
 using System.Net.Http;
 using System.Web.Http.Controllers;
 
-namespace Autofac.Integration.WebApi.Test.TestTypes;
+namespace Autofac.Integration.WebApi.Specification.Test.TestTypes;
 
 public class InterfaceController : IHttpController
 {
