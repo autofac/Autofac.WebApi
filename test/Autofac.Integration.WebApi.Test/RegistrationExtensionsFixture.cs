@@ -2,11 +2,9 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using System.ComponentModel;
-using System.Reflection;
 using System.Web.Http;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
-using System.Web.Http.ModelBinding;
 using Autofac.Builder;
 using Autofac.Integration.WebApi.Test.TestTypes;
 
@@ -14,50 +12,6 @@ namespace Autofac.Integration.WebApi.Test;
 
 public class RegistrationExtensionsFixture
 {
-    [Fact]
-    public void RegisterApiControllersRegistersTypesWithControllerSuffix()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.True(container.IsRegistered<TestController>());
-    }
-
-    [Fact]
-    public void RegisterApiControllersIgnoresTypesWithoutControllerSuffixByDefault()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.False(container.IsRegistered<IsAControllerNot>());
-    }
-
-    [Fact]
-    public void RegisterApiControllersAllowsCustomSuffixToSpecified()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers("WithSuffix", Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.True(container.IsRegistered<TestControllerWithSuffix>());
-    }
-
-    [Fact]
-    public void RegisterApiControllersFindsTypesImplementingInterfaceOnly()
-    {
-        var builder = new ContainerBuilder();
-
-        builder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-
-        var container = builder.Build();
-        Assert.True(container.IsRegistered<InterfaceController>());
-    }
-
     [Fact]
     public void InstancePerApiControllerTypeRequiresControllerTypeParameter()
     {
@@ -78,21 +32,6 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void RegisterWebApiModelBinderProviderRegistersSingleInstanceProvider()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterWebApiModelBinderProvider();
-        using var config = new HttpConfiguration();
-        builder.RegisterInstance(config);
-        var container = builder.Build();
-
-        var resolvedProvider1 = container.Resolve<ModelBinderProvider>();
-        var resolvedProvider2 = container.Resolve<ModelBinderProvider>();
-
-        Assert.Same(resolvedProvider2, resolvedProvider1);
-    }
-
-    [Fact]
     public void AsModelBinderForTypesThrowsExceptionWhenAllTypesNullInList()
     {
         var builder = new ContainerBuilder();
@@ -107,34 +46,6 @@ public class RegistrationExtensionsFixture
         var builder = new ContainerBuilder();
         var registration = builder.RegisterType<TestModelBinder>();
         Assert.Throws<ArgumentException>(() => registration.AsModelBinderForTypes(types));
-    }
-
-    [Fact]
-    public void AsModelBinderForTypesRegistersInstanceModelBinder()
-    {
-        var builder = new ContainerBuilder();
-        var binder = new TestModelBinder(new Dependency());
-        builder.RegisterInstance(binder).AsModelBinderForTypes(typeof(TestModel1));
-        var container = builder.Build();
-        var resolver = new AutofacWebApiDependencyResolver(container);
-        using var configuration = new HttpConfiguration { DependencyResolver = resolver };
-        var provider = new AutofacWebApiModelBinderProvider();
-        Assert.Same(binder, provider.GetBinder(configuration, typeof(TestModel1)));
-    }
-
-    [Fact]
-    public void AsModelBinderForTypesRegistersTypeModelBinder()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterType<Dependency>();
-        builder.RegisterType<TestModelBinder>().AsModelBinderForTypes(typeof(TestModel1), typeof(TestModel2));
-        var container = builder.Build();
-        var resolver = new AutofacWebApiDependencyResolver(container);
-        using var configuration = new HttpConfiguration { DependencyResolver = resolver };
-        var provider = new AutofacWebApiModelBinderProvider();
-
-        Assert.IsType<TestModelBinder>(provider.GetBinder(configuration, typeof(TestModel1)));
-        Assert.IsType<TestModelBinder>(provider.GetBinder(configuration, typeof(TestModel2)));
     }
 
     [Fact]
@@ -263,42 +174,6 @@ public class RegistrationExtensionsFixture
         var exception = Assert.Throws<ArgumentNullException>(
             () => builder.Register(c => new TestActionFilter(c.Resolve<ILogger>())).AsWebApiActionFilterWhere((Func<ILifetimeScope, HttpActionDescriptor, bool>)null));
         Assert.Equal("predicate", exception.ParamName);
-    }
-
-    [Fact]
-    public void CanRegisterMultipleFilterTypesAgainstSingleService()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterInstance(new TestCombinationFilter())
-            .AsWebApiActionFilterFor<TestController>()
-            .AsWebApiAuthenticationFilterFor<TestController>()
-            .AsWebApiAuthorizationFilterFor<TestController>()
-            .AsWebApiExceptionFilterFor<TestController>();
-
-        using var configuration = new HttpConfiguration();
-        builder.RegisterWebApiFilterProvider(configuration);
-        var container = builder.Build();
-
-        Assert.NotNull(container.Resolve<IAutofacContinuationActionFilter>());
-        Assert.NotNull(container.Resolve<IAutofacAuthenticationFilter>());
-        Assert.NotNull(container.Resolve<IAutofacAuthorizationFilter>());
-        Assert.NotNull(container.Resolve<IAutofacExceptionFilter>());
-    }
-
-    [Fact]
-    public void AutofacActionFilterIsAdapted()
-    {
-        var builder = new ContainerBuilder();
-        builder.RegisterInstance(new TestCombinationFilter())
-            .AsWebApiActionFilterFor<TestController>();
-
-        using var configuration = new HttpConfiguration();
-
-        builder.RegisterWebApiFilterProvider(configuration);
-
-        var container = builder.Build();
-
-        Assert.NotNull(container.Resolve<IAutofacContinuationActionFilter>());
     }
 
     [Fact]

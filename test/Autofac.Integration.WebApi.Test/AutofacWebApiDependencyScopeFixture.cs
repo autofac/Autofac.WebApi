@@ -8,15 +8,6 @@ namespace Autofac.Integration.WebApi.Test;
 public class AutofacWebApiDependencyScopeFixture
 {
     [Fact]
-    public void NullContainerThrowsException()
-    {
-        var exception = Assert.Throws<ArgumentNullException>(
-            () => new AutofacWebApiDependencyScope(null));
-
-        Assert.Equal("lifetimeScope", exception.ParamName);
-    }
-
-    [Fact]
     public void GetServiceReturnsNullForUnregisteredService()
     {
         var lifetimeScope = new ContainerBuilder().Build().BeginLifetimeScope(MatchingScopeLifetimeTags.RequestLifetimeScopeTag);

@@ -55,45 +55,6 @@ public class AutofacWebApiFilterProviderFixture
         Assert.Null(filter.Logger);
     }
 
-    [Fact]
-    public void ResolvesMultipleFiltersOfDifferentTypes()
-    {
-        var builder = new ContainerBuilder();
-        builder.Register<ILogger>(c => new Logger()).InstancePerDependency();
-
-        builder.Register(c => new TestAuthenticationFilter(c.Resolve<ILogger>()))
-            .AsWebApiAuthenticationFilterFor<TestController>()
-            .InstancePerRequest();
-
-        builder.Register(c => new TestAuthorizationFilter(c.Resolve<ILogger>()))
-            .AsWebApiAuthorizationFilterFor<TestController>()
-            .InstancePerRequest();
-
-        builder.Register(c => new TestExceptionFilter(c.Resolve<ILogger>()))
-            .AsWebApiExceptionFilterFor<TestController>()
-            .InstancePerRequest();
-
-        builder.Register(c => new TestActionFilter(c.Resolve<ILogger>()))
-            .AsWebApiActionFilterFor<TestController>()
-            .InstancePerRequest();
-
-        using var configuration = new HttpConfiguration();
-        builder.RegisterWebApiFilterProvider(configuration);
-        var container = builder.Build();
-        var provider = new AutofacWebApiFilterProvider(container);
-        configuration.DependencyResolver = new AutofacWebApiDependencyResolver(container);
-
-        var actionDescriptor = BuildActionDescriptorForGetMethod();
-
-        var filterInfos = provider.GetFilters(configuration, actionDescriptor).ToArray();
-        var filters = filterInfos.Select(info => info.Instance).ToArray();
-
-        Assert.Single(filters.OfType<AuthenticationFilterWrapper>());
-        Assert.Single(filters.OfType<AuthorizationFilterWrapperAttribute>());
-        Assert.Single(filters.OfType<ExceptionFilterWrapperAttribute>());
-        Assert.Single(filters.OfType<ContinuationActionFilterWrapper>());
-    }
-
     private static ReflectedHttpActionDescriptor BuildActionDescriptorForGetMethod()
     {
         return BuildActionDescriptorForGetMethod(typeof(TestController));

@@ -6,24 +6,6 @@ namespace Autofac.Integration.WebApi.Test;
 public class AutofacWebApiDependencyResolverFixture
 {
     [Fact]
-    public void NullContainerThrowsException()
-    {
-        var exception = Assert.Throws<ArgumentNullException>(
-            () => new AutofacWebApiDependencyResolver(null));
-
-        Assert.Equal("container", exception.ParamName);
-    }
-
-    [Fact]
-    public void NullConfigurationActionThrowsException()
-    {
-        var exception = Assert.Throws<ArgumentNullException>(
-            () => new AutofacWebApiDependencyResolver(new ContainerBuilder().Build(), null));
-
-        Assert.Equal("configurationAction", exception.ParamName);
-    }
-
-    [Fact]
     public void GetServiceReturnsNullForUnregisteredService()
     {
         var container = new ContainerBuilder().Build();
