@@ -7,7 +7,7 @@ using Autofac.Integration.WebApi.Specification.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Specification.Test;
 
-public class AutofacWebApiFilterProviderFixture
+public class FilterProviderTests
 {
     [Fact]
     public void FilterRegistrationsWithoutMetadataIgnored()

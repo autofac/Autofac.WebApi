@@ -10,7 +10,7 @@ using NSubstitute;
 
 namespace Autofac.Integration.WebApi.Specification.Test;
 
-public class AutofacControllerConfigurationAttributeFixture
+public class ControllerConfigurationTests
 {
     [Fact]
     public void ExceptionThrownWhenAutofacDependencyResolverMissing()

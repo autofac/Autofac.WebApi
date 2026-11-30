@@ -7,10 +7,10 @@ using Autofac.Core.Lifetime;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class HttpConfigurationExtensionsFixture
+public class HttpConfigurationExtensionsTests
 {
     [Fact]
-    public void RegisterHttpRequestMessageAddsHandler()
+    public void RegisterHttpRequestMessage_NewConfiguration()
     {
         using var config = new HttpConfiguration();
 
@@ -20,7 +20,7 @@ public class HttpConfigurationExtensionsFixture
     }
 
     [Fact]
-    public void RegisterHttpRequestMessageEnsuresHandlerAddedOnlyOnce()
+    public void RegisterHttpRequestMessage_CalledTwice()
     {
         using var config = new HttpConfiguration();
         var builder = new ContainerBuilder();
@@ -32,7 +32,7 @@ public class HttpConfigurationExtensionsFixture
     }
 
     [Fact]
-    public void RegisterHttpRequestMessageAddsRegistration()
+    public void RegisterHttpRequestMessage_BuiltContainer()
     {
         using var config = new HttpConfiguration();
         var builder = new ContainerBuilder();
@@ -44,7 +44,7 @@ public class HttpConfigurationExtensionsFixture
     }
 
     [Fact]
-    public async Task RegisterHttpRequestMessageNotDisposeAfterScopeDispose()
+    public async Task RegisterHttpRequestMessage_DisposedScope()
     {
         using var config = new HttpConfiguration();
         var builder = new ContainerBuilder();

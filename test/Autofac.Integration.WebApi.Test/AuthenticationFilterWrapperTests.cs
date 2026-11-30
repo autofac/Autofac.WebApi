@@ -12,17 +12,17 @@ using Autofac.Integration.WebApi.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class AuthenticationFilterWrapperFixture
+public class AuthenticationFilterWrapperTests
 {
     [Fact]
-    public void RequiresFilterMetadata()
+    public void Ctor_NullFilterMetadata()
     {
         var exception = Assert.Throws<ArgumentNullException>(() => new AuthenticationFilterWrapper(null));
         Assert.Equal("filterMetadata", exception.ParamName);
     }
 
     [Fact]
-    public async Task WrapperExecutesAuthenticationFilters()
+    public async Task AuthenticateAsync_RegisteredFilterWithChallenge()
     {
         var builder = new ContainerBuilder();
         var output = new List<string>();
@@ -57,7 +57,7 @@ public class AuthenticationFilterWrapperFixture
     }
 
     [Fact]
-    public async Task WrapperResolvesAuthenticationFilterFromDependencyScope()
+    public async Task AuthenticateAsync_FilterInRequestScope()
     {
         var builder = new ContainerBuilder();
         builder.Register<ILogger>(c => new Logger()).InstancePerDependency();

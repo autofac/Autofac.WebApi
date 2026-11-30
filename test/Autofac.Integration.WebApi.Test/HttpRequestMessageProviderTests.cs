@@ -5,10 +5,10 @@ using System.Net.Http;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class HttpRequestMessageProviderFixture
+public class HttpRequestMessageProviderTests
 {
     [Fact]
-    public void CurrentReturnsHttpRequestMessageWhenSet()
+    public void Current_MessageSet()
     {
         // Arrange
         var httpRequestMessage = new HttpRequestMessage();
@@ -22,7 +22,7 @@ public class HttpRequestMessageProviderFixture
     }
 
     [Fact]
-    public void CurrentReturnsNullWhenHttpRequestMessageNotSet()
+    public void Current_MessageNotSet()
     {
         Assert.Null(HttpRequestMessageProvider.Current);
     }

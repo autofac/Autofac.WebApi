@@ -6,7 +6,7 @@ namespace Autofac.Integration.WebApi.Test;
 public class AutofacWebApiDependencyScopeTests
 {
     [Fact]
-    public void NullContainerThrowsException()
+    public void Ctor_NullLifetimeScope()
     {
         var exception = Assert.Throws<ArgumentNullException>(
             () => new AutofacWebApiDependencyScope(null));

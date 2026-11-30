@@ -11,7 +11,7 @@ using Autofac.Integration.WebApi.Specification.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Specification.Test;
 
-public class FilterOrderingFixture
+public class FilterOrderingTests
 {
     [Fact]
     public async Task FilterOrderForAllFilterTypes()

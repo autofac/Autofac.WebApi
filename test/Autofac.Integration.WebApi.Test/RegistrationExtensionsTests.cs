@@ -10,10 +10,10 @@ using Autofac.Integration.WebApi.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class RegistrationExtensionsFixture
+public class RegistrationExtensionsTests
 {
     [Fact]
-    public void InstancePerApiControllerTypeRequiresControllerTypeParameter()
+    public void InstancePerApiControllerType_NullControllerType()
     {
         var builder = new ContainerBuilder();
 
@@ -24,7 +24,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void RegisterWebApiModelBinderProviderThrowsExceptionForNullBuilder()
+    public void RegisterWebApiModelBinderProvider_NullBuilder()
     {
         var exception = Assert.Throws<ArgumentNullException>(
             () => Autofac.Integration.WebApi.RegistrationExtensions.RegisterWebApiModelBinderProvider(null));
@@ -32,7 +32,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsModelBinderForTypesThrowsExceptionWhenAllTypesNullInList()
+    public void AsModelBinderForTypes_AllTypesNull()
     {
         var builder = new ContainerBuilder();
         var registration = builder.RegisterType<TestModelBinder>();
@@ -40,7 +40,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsModelBinderForTypesThrowsExceptionForEmptyTypeList()
+    public void AsModelBinderForTypes_EmptyTypeList()
     {
         var types = Array.Empty<Type>();
         var builder = new ContainerBuilder();
@@ -49,14 +49,14 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsModelBinderForTypesThrowsExceptionForNullRegistration()
+    public void AsModelBinderForTypes_NullRegistration()
     {
-        IRegistrationBuilder<RegistrationExtensionsFixture, ConcreteReflectionActivatorData, SingleRegistrationStyle> registration = null;
+        IRegistrationBuilder<RegistrationExtensionsTests, ConcreteReflectionActivatorData, SingleRegistrationStyle> registration = null;
         Assert.Throws<ArgumentNullException>(() => registration.AsModelBinderForTypes(typeof(TestModel1)));
     }
 
     [Fact]
-    public void AsModelBinderForTypesThrowsExceptionForNullTypeList()
+    public void AsModelBinderForTypes_NullTypeList()
     {
         Type[] types = null;
         var builder = new ContainerBuilder();
@@ -65,7 +65,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void InstancePerApiControllerTypeAddsKeyedRegistration()
+    public void InstancePerApiControllerType_ControllerType()
     {
         var controllerType = typeof(TestController);
         var serviceKey = new ControllerTypeKey(controllerType);
@@ -78,7 +78,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void RegisterHttpRequestMessageAddsHandler()
+    public void RegisterHttpRequestMessage_Configuration()
     {
         using var config = new HttpConfiguration();
         var builder = new ContainerBuilder();
@@ -88,7 +88,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void RegisterHttpRequestMessageThrowsGivenNullConfig()
+    public void RegisterHttpRequestMessage_NullConfig()
     {
         var builder = new ContainerBuilder();
 
@@ -98,7 +98,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void RegisterHttpRequestMessageEnsuresHandlerAddedOnlyOnce()
+    public void RegisterHttpRequestMessage_CalledTwice()
     {
         using var config = new HttpConfiguration();
         var builder = new ContainerBuilder();
@@ -110,7 +110,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsActionFilterForRequiresActionSelector()
+    public void AsWebApiActionFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -119,7 +119,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsActionFilterForServiceTypeMustBeActionFilter()
+    public void AsWebApiActionFilterFor_NonFilterService()
     {
         var builder = new ContainerBuilder();
 
@@ -130,7 +130,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsActionFilterForPredicateMustBeActionFilter()
+    public void AsWebApiActionFilterWhere_NonFilterService()
     {
         var builder = new ContainerBuilder();
 
@@ -141,7 +141,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsActionFilterForPredicateNoGlobalScope()
+    public void AsWebApiActionFilterWhere_GlobalScope()
     {
         var builder = new ContainerBuilder();
 
@@ -152,7 +152,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsActionFilterForAllControllersMustBeActionFilter()
+    public void AsWebApiActionFilterForAllControllers_NonFilterService()
     {
         var builder = new ContainerBuilder();
 
@@ -168,7 +168,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsActionFilterWhereRequiresPredicate()
+    public void AsWebApiActionFilterWhere_NullPredicate()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -177,7 +177,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsAuthorizationFilterForRequiresActionSelector()
+    public void AsWebApiAuthorizationFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -186,7 +186,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsWebApiAuthorizationFilterForServiceTypeMustBeAuthorizationFilter()
+    public void AsWebApiAuthorizationFilterFor_NonFilterService()
     {
         var builder = new ContainerBuilder();
 
@@ -197,7 +197,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsAuthorizationFilterWhereRequiresPredicate()
+    public void AsWebApiAuthorizationFilterWhere_NullPredicate()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -207,7 +207,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsExceptionFilterForRequiresActionSelector()
+    public void AsWebApiExceptionFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -216,7 +216,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsExceptionFilterWhereRequiresPredicate()
+    public void AsWebApiExceptionFilterWhere_NullPredicate()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -226,7 +226,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsAuthenticationFilterForRequiresActionSelector()
+    public void AsWebApiAuthenticationFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -235,7 +235,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsAuthenticationFilterWhereRequiresPredicate()
+    public void AsWebApiAuthenticationFilterWhere_NullPredicate()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -245,7 +245,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void AsWebApiAuthenticationFilterForServiceTypeMustBeAuthenticationFilter()
+    public void AsWebApiAuthenticationFilterFor_NonFilterService()
     {
         var builder = new ContainerBuilder();
 
@@ -256,7 +256,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void OverrideActionFilterForRequiresActionSelector()
+    public void OverrideWebApiActionFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -265,7 +265,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void OverrideAuthorizationFilterForRequiresActionSelector()
+    public void OverrideWebApiAuthorizationFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -274,7 +274,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void OverrideExceptionFilterForRequiresActionSelector()
+    public void OverrideWebApiExceptionFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(
@@ -283,7 +283,7 @@ public class RegistrationExtensionsFixture
     }
 
     [Fact]
-    public void OverrideAuthenticationFilterForRequiresActionSelector()
+    public void OverrideWebApiAuthenticationFilterFor_NullActionSelector()
     {
         var builder = new ContainerBuilder();
         var exception = Assert.Throws<ArgumentNullException>(

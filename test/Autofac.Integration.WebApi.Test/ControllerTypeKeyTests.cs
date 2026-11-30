@@ -5,10 +5,10 @@ using Autofac.Integration.WebApi.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class ControllerTypeKeyFixture
+public class ControllerTypeKeyTests
 {
     [Fact]
-    public void DerivedTypeDoesNotEqualBaseType()
+    public void Equals_BaseKeyComparedToDerivedKey()
     {
         var baseKey = new ControllerTypeKey(typeof(TestController));
         var derivedKey = new ControllerTypeKey(typeof(TestControllerA));
@@ -17,7 +17,7 @@ public class ControllerTypeKeyFixture
     }
 
     [Fact]
-    public void BaseTypeEqualsDerivedType()
+    public void Equals_DerivedKeyComparedToBaseKey()
     {
         var baseKey = new ControllerTypeKey(typeof(TestController));
         var derivedKey = new ControllerTypeKey(typeof(TestControllerA));

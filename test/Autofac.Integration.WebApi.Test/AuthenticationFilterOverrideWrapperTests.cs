@@ -5,10 +5,10 @@ using System.Web.Http.Filters;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class AuthenticationFilterOverrideWrapperFixture
+public class AuthenticationFilterOverrideWrapperTests
 {
     [Fact]
-    public void FiltersToOverrideReturnsCorrectType()
+    public void FiltersToOverride_EmptyMetadata()
     {
         var wrapper = new AuthenticationFilterOverrideWrapper(new HashSet<FilterMetadata>());
         Assert.Equal(typeof(IAuthenticationFilter), wrapper.FiltersToOverride);

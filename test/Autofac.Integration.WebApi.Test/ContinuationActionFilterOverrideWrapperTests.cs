@@ -5,10 +5,10 @@ using System.Web.Http.Filters;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class ContinuationActionFilterOverrideWrapperFixture
+public class ContinuationActionFilterOverrideWrapperTests
 {
     [Fact]
-    public void FiltersToOverrideReturnsCorrectType()
+    public void FiltersToOverride_EmptyMetadata()
     {
         var wrapper = new ContinuationActionFilterOverrideWrapper(new HashSet<FilterMetadata>());
         Assert.Equal(typeof(IActionFilter), wrapper.FiltersToOverride);

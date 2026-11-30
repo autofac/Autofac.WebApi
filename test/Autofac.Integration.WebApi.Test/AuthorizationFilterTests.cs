@@ -8,7 +8,7 @@ using Autofac.Integration.WebApi.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class AuthorizationFilterFixture : AutofacFilterBaseFixture<TestAuthorizationFilter, TestAuthorizationFilter2, IAuthorizationFilter>
+public class AuthorizationFilterTests : AutofacFilterBaseTests<TestAuthorizationFilter, TestAuthorizationFilter2, IAuthorizationFilter>
 {
     protected override Func<IComponentContext, TestAuthorizationFilter> GetFirstRegistration()
     {

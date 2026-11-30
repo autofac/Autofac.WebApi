@@ -5,7 +5,7 @@ using Autofac.Core.Lifetime;
 
 namespace Autofac.Integration.WebApi.Specification.Test;
 
-public class AutofacWebApiDependencyScopeFixture
+public class DependencyScopeTests
 {
     [Fact]
     public void GetServiceReturnsNullForUnregisteredService()

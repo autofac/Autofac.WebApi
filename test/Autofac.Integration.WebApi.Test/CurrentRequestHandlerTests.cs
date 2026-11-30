@@ -5,10 +5,10 @@ using System.Net.Http;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class CurrentRequestHandlerFixture
+public class CurrentRequestHandlerTests
 {
     [Fact]
-    public void HandlerSetsHttpRequestMessageOnProvider()
+    public void UpdateScopeWithHttpRequestMessage_Request()
     {
         // Arrange
         using var request = new HttpRequestMessage();

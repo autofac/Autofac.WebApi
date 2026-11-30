@@ -13,17 +13,17 @@ using Autofac.Integration.WebApi.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class ContinuationActionFilterWrapperFixture
+public class ContinuationActionFilterWrapperTests
 {
     [Fact]
-    public void RequiresFilterMetadata()
+    public void Ctor_NullFilterMetadata()
     {
         var exception = Assert.Throws<ArgumentNullException>(() => new ContinuationActionFilterWrapper(null));
         Assert.Equal("filterMetadata", exception.ParamName);
     }
 
     [Fact]
-    public async Task WrapperResolvesActionFilterFromDependencyScope()
+    public async Task ExecuteActionFilterAsync_FilterInRequestScope()
     {
         var builder = new ContainerBuilder();
         builder.Register<ILogger>(c => new Logger()).InstancePerDependency();
@@ -51,7 +51,7 @@ public class ContinuationActionFilterWrapperFixture
     }
 
     [Fact]
-    public async Task RunsFiltersInCorrectOrder()
+    public async Task ExecuteActionFilterAsync_MultipleFilters()
     {
         // Issue #16: Filters need to run 1, 2, 3 in Executing but 3, 2, 1 in Executed.
         var builder = new ContainerBuilder();
@@ -98,7 +98,7 @@ public class ContinuationActionFilterWrapperFixture
     }
 
     [Fact]
-    public async Task StopsIfFilterOnExecutingSetsResponse()
+    public async Task ExecuteActionFilterAsync_FilterSetsResponseOnExecuting()
     {
         // Issue #30.
         // The filter behavior if a response is set should be as follows, to
@@ -165,7 +165,7 @@ public class ContinuationActionFilterWrapperFixture
     }
 
     [Fact]
-    public async Task TransactionScopePreservedBetweenStandardFilters()
+    public async Task ExecuteActionFilterAsync_StandardFiltersWithTransactionScope()
     {
         // Issue #34 - Async/await context lost between filters.
         var builder = new ContainerBuilder();
@@ -223,7 +223,7 @@ public class ContinuationActionFilterWrapperFixture
     }
 
     [Fact]
-    public async Task TransactionScopePreservedBetweenContinuationFilters()
+    public async Task ExecuteActionFilterAsync_ContinuationFiltersWithTransactionScope()
     {
         // Issue #34 - Async/await context lost between filters.
         var builder = new ContainerBuilder();
@@ -280,7 +280,7 @@ public class ContinuationActionFilterWrapperFixture
     [Fact]
     [SuppressMessage("Reliability", "CA2007:Consider calling ConfigureAwait on the awaited task", Justification = "We're managing the SynchronizationContext in this test")]
 
-    public async Task SynchronizationContextPreservedAcrossFilterExecutionAsync()
+    public async Task ExecuteActionFilterAsync_CustomSynchronizationContext()
     {
         // Issue #72 - HttpContext.Current becomes null when an async OnActionExecutingAsync Web API filter runs.
         var builder = new ContainerBuilder();

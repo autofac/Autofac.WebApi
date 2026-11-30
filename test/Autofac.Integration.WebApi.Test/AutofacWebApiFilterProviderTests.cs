@@ -23,7 +23,7 @@ public class AutofacWebApiFilterProviderTests
     }
 
     [Fact]
-    public void ResolvesMultipleFiltersOfDifferentTypes()
+    public void GetFilters_MultipleFilterTypes()
     {
         var builder = new ContainerBuilder();
         builder.Register<ILogger>(c => new Logger()).InstancePerDependency();

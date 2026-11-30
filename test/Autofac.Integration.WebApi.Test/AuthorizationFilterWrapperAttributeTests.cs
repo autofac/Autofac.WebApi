@@ -4,29 +4,28 @@
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Controllers;
-using System.Web.Http.Filters;
 using System.Web.Http.Hosting;
 using Autofac.Integration.WebApi.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Test;
 
-public class ExceptionFilterWrapperFixture
+public class AuthorizationFilterWrapperAttributeTests
 {
     [Fact]
-    public void RequiresFilterMetadata()
+    public void Ctor_NullFilterMetadata()
     {
-        var exception = Assert.Throws<ArgumentNullException>(() => new ExceptionFilterWrapperAttribute(null));
+        var exception = Assert.Throws<ArgumentNullException>(() => new AuthorizationFilterWrapperAttribute(null));
         Assert.Equal("filterMetadata", exception.ParamName);
     }
 
     [Fact]
-    public async Task WrapperResolvesExceptionFilterFromDependencyScope()
+    public async Task OnAuthorizationAsync_FilterInRequestScope()
     {
         var builder = new ContainerBuilder();
         builder.Register<ILogger>(c => new Logger()).InstancePerDependency();
         var activationCount = 0;
-        builder.Register<IAutofacExceptionFilter>(c => new TestExceptionFilter(c.Resolve<ILogger>()))
-            .AsWebApiExceptionFilterFor<TestController>(c => c.Get())
+        builder.Register<IAutofacAuthorizationFilter>(c => new TestAuthorizationFilter(c.Resolve<ILogger>()))
+            .AsWebApiAuthorizationFilterFor<TestController>(c => c.Get())
             .InstancePerRequest()
             .OnActivated(e => activationCount++)
             .GetMetadata(out var filterMetadata);
@@ -41,10 +40,10 @@ public class ExceptionFilterWrapperFixture
         var methodInfo = typeof(TestController).GetMethod("Get");
         var actionDescriptor = new ReflectedHttpActionDescriptor(controllerDescriptor, methodInfo);
         var actionContext = new HttpActionContext(controllerContext, actionDescriptor);
-        var actionExecutedContext = new HttpActionExecutedContext(actionContext, null);
-        var wrapper = new ExceptionFilterWrapperAttribute(filterMetadata.ToSingleFilterHashSet());
 
-        await wrapper.OnExceptionAsync(actionExecutedContext, CancellationToken.None);
+        var wrapper = new AuthorizationFilterWrapperAttribute(filterMetadata.ToSingleFilterHashSet());
+
+        await wrapper.OnAuthorizationAsync(actionContext, CancellationToken.None);
         Assert.Equal(1, activationCount);
     }
 }

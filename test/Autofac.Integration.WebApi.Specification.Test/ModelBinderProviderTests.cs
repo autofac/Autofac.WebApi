@@ -7,7 +7,7 @@ using Autofac.Integration.WebApi.Specification.Test.TestTypes;
 
 namespace Autofac.Integration.WebApi.Specification.Test;
 
-public class AutofacWebApiModelBinderProviderFixture
+public class ModelBinderProviderTests
 {
     [Fact]
     public void ProviderIsRegisteredAsSingleInstance()

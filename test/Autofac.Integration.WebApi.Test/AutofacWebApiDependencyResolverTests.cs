@@ -6,7 +6,7 @@ namespace Autofac.Integration.WebApi.Test;
 public class AutofacWebApiDependencyResolverTests
 {
     [Fact]
-    public void NullContainerThrowsException()
+    public void Ctor_NullContainer()
     {
         var exception = Assert.Throws<ArgumentNullException>(
             () => new AutofacWebApiDependencyResolver(null));
@@ -15,7 +15,7 @@ public class AutofacWebApiDependencyResolverTests
     }
 
     [Fact]
-    public void NullConfigurationActionThrowsException()
+    public void Ctor_NullConfigurationAction()
     {
         var exception = Assert.Throws<ArgumentNullException>(
             () => new AutofacWebApiDependencyResolver(new ContainerBuilder().Build(), null));

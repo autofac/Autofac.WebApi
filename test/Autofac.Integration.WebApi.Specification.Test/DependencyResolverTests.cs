@@ -3,7 +3,7 @@
 
 namespace Autofac.Integration.WebApi.Specification.Test;
 
-public class AutofacWebApiDependencyResolverFixture
+public class DependencyResolverTests
 {
     [Fact]
     public void GetServiceReturnsNullForUnregisteredService()
